@@ -1,0 +1,55 @@
+{
+  "project": "Projet-BigData-P02",
+  "generated_at": "2026-11-01T17:49:17.539575+00:00",
+  "source": "data/processed/paysim_clean.csv",
+  "synthetic": false,
+  "splits": {
+    "train_history": {
+      "path": "data/processed/train_history.csv",
+      "rows": 5787026,
+      "step_range": [
+        1,
+        400
+      ],
+      "fraud_count": 4473,
+      "sha256": "c7b19e0a0aa9d059e4f9c01f15b987561046a67a5842487ff46f8b49a3b1d3a6"
+    },
+    "val_tuning": {
+      "path": "data/processed/val_tuning.csv",
+      "rows": 274775,
+      "step_range": [
+        401,
+        500
+      ],
+      "fraud_count": 1082,
+      "sha256": "ea0ded1f2a571bcb01acfab0e804d8be7f1ae2269fb7240b8cd7011502b80f92"
+    },
+    "test_stream": {
+      "path": "data/processed/test_stream.csv",
+      "rows": 300803,
+      "step_range": [
+        501,
+        743
+      ],
+      "fraud_count": 2642,
+      "sha256": "40578c5f562c6cba9a9f98035d24adf5d6edf18e82d0ea7fd9e00178e66f71a2"
+    },
+    "sample_micro": {
+      "path": "data/processed/sample_micro.csv",
+      "rows": 1000,
+      "fraud_count": 500,
+      "sha256": "8a6823342533e0b06d496ab15438f57c69c5ce1cd882ccfe28cfea8c5c524f56"
+    },
+    "rejected_records": {
+      "path": "data/processed/rejected_records.csv",
+      "rows": 0,
+      "sha256": "f76622f83f92c59f53e283f7471aa1632c433920d8871c02ea41e772157f109a"
+    }
+  },
+  "totals": {
+    "valid_rows": 6362604,
+    "rejected_rows": 0,
+    "total_fraud": 8197,
+    "fraud_rate_pct": 0.1288
+  }
+}

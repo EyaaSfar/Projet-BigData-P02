@@ -1,0 +1,38 @@
+# ============================================================
+# Fichiers volumineux (> 100 Mo, interdits sur GitHub)
+# À régénérer localement via clean_dataset.py / split_dataset.py / sqlite_view.py
+# ============================================================
+data/raw/*.csv
+data/processed/paysim_clean.csv
+data/processed/train_history.csv
+data/processed/val_tuning.csv
+data/processed/test_stream.csv
+data/mr1_output/part-*
+data/mr2_output/part-*
+data/fraud_view.db*
+
+# ============================================================
+# Caches Python & environnements virtuels
+# ============================================================
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+venv/
+.venv/
+
+# ============================================================
+# Builds Maven intermédiaires (on conserve les .jar finaux)
+# ============================================================
+mapreduce/*/target/classes/
+mapreduce/*/target/test-classes/
+mapreduce/*/target/maven-archiver/
+mapreduce/*/target/maven-status/
+mapreduce/*/target/surefire-reports/
+
+# ============================================================
+# Système & IDE
+# ============================================================
+.DS_Store
+Thumbs.db
+*.log

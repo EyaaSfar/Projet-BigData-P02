@@ -1,0 +1,25 @@
+# ============================================================
+# Projet-BigData-P02 — Dépendances Python
+# ============================================================
+
+# --- Streaming Kafka ---
+kafka-python>=2.0.2
+
+# --- API REST ---
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+httpx>=0.25.0          # Pour les tests FastAPI TestClient
+
+# --- Machine Learning ---
+scikit-learn>=1.3.0
+joblib>=1.3.0
+numpy>=1.26.0
+pandas>=2.1.0
+
+# --- Visualisation (rapport ML) ---
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# --- Tests ---
+pytest>=7.4.0
+pytest-cov>=4.1.0

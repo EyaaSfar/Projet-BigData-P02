@@ -1,0 +1,140 @@
+services:
+
+  namenode:
+    image: apache/hadoop:3.3.6
+    container_name: paysim-namenode
+    hostname: namenode
+    user: root
+    networks:
+      - bigdata-net
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    volumes:
+      - hadoop_namenode:/tmp/hadoop-root/dfs/name
+      - ./data:/opt/paysim/data
+      - ./mapreduce:/opt/paysim/mapreduce
+    env_file:
+      - ./config/hadoop.env
+    command: ["bash", "-c", "if [ ! -f /tmp/hadoop-root/dfs/name/current/VERSION ]; then hdfs namenode -format -nonInteractive; fi; exec hdfs namenode"]
+
+  datanode:
+    image: apache/hadoop:3.3.6
+    container_name: paysim-datanode
+    hostname: datanode
+    user: root
+    networks:
+      - bigdata-net
+    ports:
+      - "9864:9864"
+    volumes:
+      - hadoop_datanode:/tmp/hadoop-root/dfs/data
+    env_file:
+      - ./config/hadoop.env
+    command: ["hdfs", "datanode"]
+    depends_on:
+      - namenode
+
+  resourcemanager:
+    image: apache/hadoop:3.3.6
+    container_name: paysim-resourcemanager
+    hostname: resourcemanager
+    user: root
+    networks:
+      - bigdata-net
+    ports:
+      - "8088:8088"
+      - "8032:8032"
+    env_file:
+      - ./config/hadoop.env
+    command: ["yarn", "resourcemanager"]
+    depends_on:
+      - namenode
+      - datanode
+
+  nodemanager:
+    image: apache/hadoop:3.3.6
+    container_name: paysim-nodemanager
+    hostname: nodemanager
+    user: root
+    networks:
+      - bigdata-net
+    ports:
+      - "8042:8042"
+    env_file:
+      - ./config/hadoop.env
+    command: ["yarn", "nodemanager"]
+    depends_on:
+      - resourcemanager
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: paysim-zookeeper
+    hostname: zookeeper
+    networks:
+      - bigdata-net
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: paysim-kafka
+    hostname: kafka
+    networks:
+      - bigdata-net
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 1
+    depends_on:
+      - zookeeper
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: paysim-kafka-ui
+    networks:
+      - bigdata-net
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: paysim-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    depends_on:
+      - kafka
+
+  api:
+    image: python:3.11-slim
+    container_name: paysim-api
+    hostname: api
+    networks:
+      - bigdata-net
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/opt/paysim
+    working_dir: /opt/paysim
+    environment:
+      SQLITE_DB_PATH: data/fraud_view.db
+      PYTHONPATH: /opt/paysim
+    command: ["bash", "-c", "pip install fastapi uvicorn --quiet && uvicorn service.api:app --host 0.0.0.0 --port 8000 --reload"]
+    depends_on:
+      - kafka
+
+networks:
+  bigdata-net:
+    driver: bridge
+
+volumes:
+  hadoop_namenode:
+  hadoop_datanode:
