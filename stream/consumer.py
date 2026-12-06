@@ -79,7 +79,10 @@ def load_ml_pipeline(models_dir: str):
         try:
             with open(meta_path, "r", encoding="utf-8") as f:
                 meta = json.load(f)
-            logger.info(f"✓ Métadonnées ML chargées (seuil={meta.get('default_threshold', 0.5)})")
+            opt_th = meta.get("optimal_thresholds", {}).get(
+                "random_forest", meta.get("default_threshold", 0.9683)
+            )
+            logger.info(f"✓ Métadonnées ML chargées (seuil optimal={opt_th})")
         except Exception as e:
             logger.warning(f"Impossible de lire les métadonnées : {e}")
 
@@ -157,8 +160,10 @@ def evaluate_transaction(
         except Exception:
             score_ml = 0.0
 
-    # 4. Décision d'alerte selon seuil validé
-    threshold = meta.get("default_threshold", 0.50)
+    # 4. Décision d'alerte selon seuil optimal validé (F1-max)
+    threshold = meta.get("optimal_thresholds", {}).get(
+        "random_forest", meta.get("default_threshold", 0.9683)
+    )
     ml_alert = (score_ml >= threshold)
     if ml_alert:
         rules_triggered.append(f"ML_SCORE_{score_ml:.2f}")

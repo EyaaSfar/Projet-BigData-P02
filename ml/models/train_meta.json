@@ -34,7 +34,11 @@
     "nameDest"
   ],
   "cv_folds": 3,
-  "default_threshold": 0.5,
+  "default_threshold": 0.9683,
+  "optimal_thresholds": {
+    "random_forest": 0.9683,
+    "logistic_regression": 0.9634
+  },
   "heuristic_baseline": {
     "description": "Seuil explicable montant \u00e9lev\u00e9 sur type \u00e0 risque",
     "amount_threshold": 200000.0,

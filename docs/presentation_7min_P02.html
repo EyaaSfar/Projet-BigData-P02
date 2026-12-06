@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soutenance 7 min — Projet P02 Architecture Lambda PaySim</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; background: #e2e8f0; color: #0f172a; padding: 24px; }
+  .toolbar { max-width: 1100px; margin: 0 auto 18px auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .toolbar button { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+  .slide { width: 1100px; min-height: 618px; margin: 0 auto 28px auto; background: #ffffff; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.12); padding: 44px 54px; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; border-top: 8px solid #1d4ed8; }
+  .slide.cover { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #2563eb 100%); color: #ffffff; border-top: none; }
+  .slide-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 20px; }
+  .slide-header h2 { font-size: 26px; color: #1e3a8a; }
+  .badge { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; }
+  .card h3 { font-size: 16px; color: #1d4ed8; margin-bottom: 8px; }
+  .kpi { text-align: center; padding: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; }
+  .kpi .val { font-size: 28px; font-weight: 800; color: #1e3a8a; }
+  .kpi .lbl { font-size: 12px; color: #475569; margin-top: 4px; }
+  ul { margin-left: 20px; line-height: 1.55; font-size: 15px; }
+  li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  th { background: #eff6ff; color: #1e3a8a; }
+  .footer { display: flex; justify-content: space-between; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 16px; }
+  .cover .footer { border-top-color: rgba(255,255,255,0.2); color: #cbd5e1; }
+  .note { background: #fffbeb; border-left: 4px solid #d97706; padding: 10px 14px; font-size: 13px; border-radius: 6px; margin-top: 12px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none; }
+    .slide { box-shadow: none; margin: 0; width: 100%; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div><strong>Présentation P02 — 7 minutes (9 diapositives)</strong> | Exporter en PDF Paysage (Ctrl+P) ou copier vers Canva / PowerPoint</div>
+  <button onclick="window.print()">Imprimer / Exporter PDF 16:9</button>
+</div>
+
+<!-- SLIDE 1 -->
+<section class="slide cover">
+  <div style="font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:#93c5fd; font-weight:700;">
+    ISIMa • Mastère 1 IA &amp; Data Science • Module Big Data (2026/2027)
+  </div>
+  <div style="my:auto;">
+    <h1 style="font-size:38px; line-height:1.2; margin-bottom:18px;">
+      Détection de transactions financières potentiellement frauduleuses par architecture Lambda
+    </h1>
+    <p style="font-size:18px; color:#bfdbfe; margin-bottom:28px;">
+      PaySim • Hadoop MapReduce (MR1 / MR2) • Apache Kafka • Machine Learning classique • FastAPI
+    </p>
+    <div style="display:flex; gap:32px; font-size:15px;">
+      <div><strong>Équipe :</strong> Chayma Hakouna • Wyrak Jemli • Eya Sfar</div>
+      <div><strong>Encadrante :</strong> Dr. Ing. Takwa Ben Aïcha Gader</div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Projet P02 — Soutenance orale (7 minutes)</span>
+    <span>Slide 1 / 9 • 0:00 – 0:30 (30 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>1. Contexte, Problématique &amp; Politique Anti-Fuite</h2>
+      <span class="badge">F01 • T01 • T05</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Problématique d’ingénierie</h3>
+        <ul>
+          <li>Confronter chaque nouvelle transaction à l’<strong>historique passé</strong> du compte émetteur, sans relancer MapReduce à chaque événement.</li>
+          <li>Empêcher toute <strong>fuite d’information future</strong> ou comptable.</li>
+          <li><strong>Cadre rigoureux :</strong> données <strong>synthétiques</strong> (aucune généralisation bancaire réelle) ; les alertes sont des <strong>indicateurs d’investigation</strong>, pas des preuves.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Dataset PaySim &amp; Découpage strict</h3>
+        <ul>
+          <li><strong>6 362 620</strong> tx brutes (493,53 Mo, Kaggle CC BY-SA 4.0, Lopez-Rojas et al., EMSS 2016) → <strong>16 rejets</strong> (<code>amount = 0</code>) → <strong>6 362 604</strong> valides.</li>
+          <li><strong>8 197 fraudes (0,1288 %)</strong>, 100 % sur <code>TRANSFER</code> et <code>CASH_OUT</code>.</li>
+          <li><strong>Exclusions strictes :</strong> les 4 soldes PaySim, <code>isFlaggedFraud</code>, et <code>isFraud</code> réservée à l’étiquette.</li>
+          <li><strong>Découpage chronologique :</strong> Train (<code>1–400</code>) → Val (<code>401–500</code>) → Test (<code>501–743</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Chayma • Rappeler l’exclusion des 4 soldes</span>
+    <span>Slide 2 / 9 • 0:30 – 1:15 (45 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>2. Architecture Lambda &amp; Temps Réel Simulé par Rejeu</h2>
+      <span class="badge">Conception (20 pts)</span>
+    </div>
+    <div class="grid-3" style="margin-bottom:18px;">
+      <div class="card">
+        <h3>Couche Batch (Hadoop)</h3>
+        <ul>
+          <li><code>HDFS</code> + <code>YARN 3.3.6</code></li>
+          <li><strong>MR1</strong> : profils <code>(compte, step)</code></li>
+          <li><strong>MR2</strong> : fenêtre glissante 24h (<code>pas &lt; s</code>)</li>
+          <li><em>MapReduce = batch, jamais streaming</em></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Couche Rapide (Kafka)</h3>
+        <ul>
+          <li><code>Kafka 7.5.0</code> + <code>producer.py</code></li>
+          <li>Rejeu ordonné de <code>test_stream.csv</code></li>
+          <li><strong>Temps réel simulé par rejeu</strong></li>
+          <li><code>consumer.py</code> : règles + Random Forest</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Vue de Service (Fusion)</h3>
+        <ul>
+          <li><code>SQLite fraud_view.db</code> (2,79 Go, indexée)</li>
+          <li>Clause anti-fuite : <code>step &lt;= s</code></li>
+          <li><code>FastAPI</code> + <code>dashboard.html</code></li>
+          <li>Alertes traçables &amp; dédupliquées</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Pourquoi Lambda et non Kappa ?</strong> Le cahier des charges impose deux jobs Java MapReduce au cœur du calcul historique et une branche Kafka indépendante fusionnée dans la vue de service.
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Eya • Insister sur « temps réel simulé par rejeu »</span>
+    <span>Slide 3 / 9 • 1:15 – 2:00 (45 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>3. Couche Batch : Jobs Java MapReduce MR1 &amp; MR2</h2>
+      <span class="badge">F03 • F04 • T02 • T03 • T04 (30 pts)</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>MR1 — Profils compte / heure</h3>
+        <ul>
+          <li><strong>Clé :</strong> <code>AccountStepKey(nameOrig, step)</code></li>
+          <li><strong>Combiner associatif :</strong> fusionne <code>count</code>, <code>sum</code>, <code>max</code> et histogramme de 5 types (sans moyenner des moyennes).</li>
+          <li><strong>Qualité :</strong> compteurs + quarantaine via <code>MultipleOutputs</code> (<code>rejected/</code>).</li>
+          <li><strong>Résultat :</strong> <strong>5 786 981</strong> profils TSV (318,39 Mo) en <strong>77 s</strong>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>MR2 — Fenêtre glissante 24 pas</h3>
+        <ul>
+          <li><strong>Tri secondaire :</strong> <code>AccountPartitioner</code> + <code>AccountGroupingComparator</code> (1 <code>reduce</code> chronologique par compte).</li>
+          <li><strong>Pas de Combiner</strong> (fenêtre non associative).</li>
+          <li><strong>Strictement passé (<code>pas &lt; s</code>) :</strong> pas absents ignorés, <code>NA</code> si nul, ligne <code>SNAPSHOT</code> figée à <code>dernier+1</code>.</li>
+          <li><strong>Résultat :</strong> <strong>11 566 273</strong> lignes (1 009,45 Mo) en <strong>224 s</strong>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>Preuves :</strong> Validation manuelle sur 3 comptes (<code>T02</code> PASS), <strong>JUnit <code>HistoryWindowTest</code> 9/9 OK en 0,027 s</strong> prouvant qu’une tx à <code>s+1</code> ne modifie pas <code>s</code> (<code>T03</code>), et protection anti-écrasement (<code>exit 2</code>).
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Chayma • Cœur technique du barème (30 pts)</span>
+    <span>Slide 4 / 9 • 2:00 – 3:05 (65 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>4. Branche Rapide Kafka &amp; Vue de Service SQLite / FastAPI</h2>
+      <span class="badge">F05 • F06 • F07 • F08 • T06 • T07</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Rejeu Kafka &amp; Fusion Lambda</h3>
+        <ul>
+          <li><code>producer.py</code> rejoue chronologiquement les <strong>300 803 tx</strong> de test (<code>steps 501–743</code>) en JSON avec <code>_published_at</code>.</li>
+          <li><code>consumer.py</code> interroge SQLite (<code>WHERE account_id=? AND step &lt;= s</code>) et combine l’historique MR2 à la tx courante.</li>
+          <li><strong>Nouveau compte :</strong> flag <code>is_new_account=1</code> + règle de repli <strong>R4</strong>.</li>
+          <li><strong>Déduplication :</strong> <code>alert_id = sha256[:16]</code> + <code>INSERT OR IGNORE</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Vue de Service &amp; Traçabilité</h3>
+        <ul>
+          <li><strong>SQLite WAL :</strong> <code>batch_profiles</code> (5,78M), <code>features_history</code> (11,56M), <code>stream_alerts</code>.</li>
+          <li><strong>API FastAPI (<code>:8000</code>) :</strong> <code>/health</code> (HTTP 200), <code>/stats</code>, <code>/alerts</code>, <code>/accounts/{id}</code>, <code>/features</code>.</li>
+          <li>Chaque alerte trace : <code>step</code>, <code>amount</code>, <code>score_ml</code>, <code>rule_triggered</code>, <code>model_version</code>, <code>batch_version</code>, <code>latency_ms</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Wyrak • Expliquer la fusion SQLite + déduplication</span>
+    <span>Slide 5 / 9 • 3:05 – 3:55 (50 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>5. Machine Learning Classique &amp; Calibration du Seuil</h2>
+      <span class="badge">F09 • T09</span>
+    </div>
+    <p style="font-size:14px; margin-bottom:10px;">
+      <strong>22 variables sans fuite :</strong> caractéristiques transactionnelles + indicateurs passés MR2 + ratios d’écart (aucun solde, aucun Deep Learning).
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Jeu</th><th>Approche / Modèle</th><th>Seuil</th><th>PR-AUC</th><th>ROC-AUC</th><th>Précision</th><th>Rappel</th><th>F1</th><th>FPR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Val</td><td>Règle explicable (<code>&gt;200k</code> &amp; risque)</td><td>200 000</td><td>0,0115</td><td>0,7666</td><td>1,66 %</td><td>69,69 %</td><td>0,0323</td><td>16,37 %</td></tr>
+        <tr><td>Val</td><td>Régression Logistique (baseline)</td><td>0,50</td><td>0,1386</td><td>0,9447</td><td>2,94 %</td><td>88,82 %</td><td>0,0568</td><td>11,61 %</td></tr>
+        <tr><td>Val</td><td>Random Forest (défaut)</td><td>0,50</td><td><strong>0,3685</strong></td><td><strong>0,9523</strong></td><td>3,05 %</td><td>85,49 %</td><td>0,0590</td><td>10,73 %</td></tr>
+        <tr><td>Val</td><td><strong>Random Forest (seuil F1-max)</strong></td><td><strong>0,9683</strong></td><td><strong>0,3685</strong></td><td><strong>0,9523</strong></td><td><strong>50,86 %</strong></td><td>32,81 %</td><td><strong>0,3989</strong></td><td><strong>0,125 %</strong></td></tr>
+        <tr><td>Test</td><td>Random Forest (défaut)</td><td>0,50</td><td><strong>0,4280</strong></td><td><strong>0,9456</strong></td><td>6,20 %</td><td>84,22 %</td><td>0,1154</td><td>11,30 %</td></tr>
+        <tr><td>Test</td><td><strong>Random Forest (seuil F1-max)</strong></td><td><strong>0,9683</strong></td><td><strong>0,4280</strong></td><td><strong>0,9456</strong></td><td><strong>67,87 %</strong></td><td>30,55 %</td><td><strong>0,4213</strong></td><td><strong>0,128 %</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <strong>Point clé :</strong> PR-AUC multiplié par <strong>32</strong> vs règle métier. Le seuil calibré <code>0,9683</code> divise les faux positifs par <strong>85</strong> (382 FP seulement sur 298 161 tx légitimes en test).
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Eya • Justifier PR-AUC et l’optimisation du seuil sur validation</span>
+    <span>Slide 6 / 9 • 3:55 – 4:50 (55 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>6. Latence Simulée &amp; Bilan des Tests T01 à T10</h2>
+      <span class="badge">T01–T10 • T08</span>
+    </div>
+    <div class="grid-3" style="margin-bottom:18px;">
+      <div class="kpi"><div class="val">54,25 ms</div><div class="lbl">Latence médiane simulée (p95 : 126,94 ms)</div></div>
+      <div class="kpi"><div class="val">41 / 41</div><div class="lbl">Tests <code>pytest</code> PASS (<code>T01–T10</code>)</div></div>
+      <div class="kpi"><div class="val">9 / 9</div><div class="lbl">Tests Java JUnit PASS (<code>0,027 s</code>)</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Couverture historique &amp; Skew</h3>
+        <ul>
+          <li><strong>99,74 %</strong> des comptes de test sont nouveaux (sans historique dans <code>steps 1–400</code>) → repli <code>is_new_account=1</code> indispensable.</li>
+          <li><strong>Skew PaySim :</strong> max 3 tx par émetteur (0,13 % ≥ 2 tx) → charge équilibrée sur <code>nameOrig</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Validation complète T01–T10</h3>
+        <ul>
+          <li><code>T01/T05</code> : schéma + 0 fuite temporelle.</li>
+          <li><code>T02/T03/T04</code> : MR1 manuel, MR2 anti-fuite, JARs Hadoop.</li>
+          <li><code>T06/T07/T08/T09/T10</code> : Kafka, fusion Lambda, latence, ML, FastAPI <code>/health</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Wyrak • Insister sur les preuves vérifiées</span>
+    <span>Slide 7 / 9 • 4:50 – 5:35 (45 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>7. Démonstration &amp; Dashboard de Suivi</h2>
+      <span class="badge">F10 • Soutenance</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Scénario de démonstration</h3>
+        <ul>
+          <li><strong>1. Cluster Docker :</strong> 8 conteneurs actifs (Hadoop 3.3.6, Kafka 7.5.0, FastAPI).</li>
+          <li><strong>2. Batch HDFS / SQLite :</strong> consultation du profil d’un compte (<code>GET /accounts/C1000000639</code>).</li>
+          <li><strong>3. Rejeu Kafka :</strong> lancement de <code>consumer.py</code> et <code>producer.py</code> sur extrait de <code>test_stream.csv</code>.</li>
+          <li><strong>4. Service &amp; Alertes :</strong> affichage des alertes traçables sur <code>/alerts</code> et sur <code>dashboard.html</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Portail Web <code>dashboard.html</code></h3>
+        <ul>
+          <li>Accès sécurisé par code (<code>paysim2026</code>), thème clair orienté décision.</li>
+          <li>4 cartes KPI + comparaison attaques nocturnes / bouclier intelligent.</li>
+          <li>4 graphiques exécutifs (canaux, tranches de montants, vélocité ms, bilan).</li>
+          <li>Simulateur d’aide à la décision &amp; procès-verbal imprimable.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Wyrak / Eya • Lancer la démo ou montrer les captures</span>
+    <span>Slide 8 / 9 • 5:35 – 6:20 (45 s)</span>
+  </div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide">
+  <div>
+    <div class="slide-header">
+      <h2>8. Conclusion, Limites &amp; Perspectives</h2>
+      <span class="badge">Seuil de validation atteint</span>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Bilan des 3 critères obligatoires</h3>
+        <ul>
+          <li>✅ <strong>Deux jobs Java MapReduce</strong> (MR1 + MR2) validés sur Hadoop.</li>
+          <li>✅ <strong>Branche Kafka</strong> fonctionnelle en temps réel simulé par rejeu.</li>
+          <li>✅ <strong>Vue de service</strong> exploitant les profils batch et le modèle ML.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Limites &amp; Perspectives</h3>
+        <ul>
+          <li><strong>Limites :</strong> PaySim synthétique (99,74 % nouveaux comptes), dérive du taux de fraude (0,077 % → 0,878 %), vue batch gelée à step 400.</li>
+          <li><strong>Perspectives :</strong> rafraîchissement batch sur 2ᵉ fenêtre (<code>1–500</code>), mémoire FIFO bornée à 24 pas dans MR2, test <em>XGBoost/LightGBM</em> calibrés.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="text-align:center; font-size:15px;">
+      <strong>Merci pour votre attention — Questions &amp; Démonstration</strong>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Oral : Chayma • Dépôt GitHub : EyaaSfar/Projet-BigData-P02</span>
+    <span>Slide 9 / 9 • 6:20 – 7:00 (40 s)</span>
+  </div>
+</section>
+
+</body>
+</html>

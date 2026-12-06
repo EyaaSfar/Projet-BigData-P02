@@ -140,26 +140,28 @@ FEATURE_LABELS_FR: Dict[str, str] = {
 BENCHMARK_METRICS: Dict[str, Dict[str, Any]] = {
     "random_forest": {
         "name": "Random Forest",
+        "threshold": 0.9683,
         "pr_auc": 0.3685,
         "roc_auc": 0.9523,
-        "precision": 0.0305,
-        "recall": 0.8549,
-        "f1_score": 0.0590,
-        "fpr": 0.10728,
-        "val_fp": 29361,
-        "val_tp": 925,
+        "precision": 0.5086,
+        "recall": 0.3281,
+        "f1_score": 0.3989,
+        "fpr": 0.00125,
+        "val_fp": 343,
+        "val_tp": 355,
         "val_total_fraud": 1082,
     },
     "logistic_regression": {
         "name": "Régression Logistique",
+        "threshold": 0.9634,
         "pr_auc": 0.1386,
         "roc_auc": 0.9447,
-        "precision": 0.0294,
-        "recall": 0.8882,
-        "f1_score": 0.0568,
-        "fpr": 0.11610,
-        "val_fp": 31777,
-        "val_tp": 961,
+        "precision": 0.1911,
+        "recall": 0.1978,
+        "f1_score": 0.1944,
+        "fpr": 0.00331,
+        "val_fp": 906,
+        "val_tp": 214,
         "val_total_fraud": 1082,
     },
     "heuristic": {
@@ -175,6 +177,19 @@ BENCHMARK_METRICS: Dict[str, Dict[str, Any]] = {
         "val_total_fraud": 1082,
     },
 }
+
+
+def _resolve_threshold(
+    meta: Dict[str, Any], model_key: str = "random_forest", override: Optional[float] = None
+) -> float:
+    """Résout le seuil décisionnel : priorité au paramètre explicite, sinon seuil optimal validé."""
+    if override is not None:
+        return float(override)
+    opt = meta.get("optimal_thresholds", {})
+    if model_key in opt:
+        return float(opt[model_key])
+    fallback = 0.9634 if model_key == "logistic_regression" else 0.9683
+    return float(meta.get("default_threshold", fallback))
 
 
 def _normalize_tx_type(value: str) -> str:
@@ -258,7 +273,7 @@ class PredictRequest(BaseModel):
     mean_24: Optional[float] = Field(None, ge=0.0, description="Moyenne sur 24h ($)")
     tc_rate_24: float = Field(0.5, ge=0.0, le=1.0, description="Part de TRANSFER/CASH_OUT sur 24h (0-1)")
     is_new_account: Optional[int] = Field(None, ge=0, le=1, description="1 si nouveau compte sans historique, sinon 0")
-    threshold: Optional[float] = Field(None, ge=0.01, le=0.99, description="Seuil de décision (défaut: 0.5)")
+    threshold: Optional[float] = Field(None, ge=0.01, le=0.99, description="Seuil de décision (défaut: seuil optimal 0.9683 RF / 0.9634 LR)")
     account_id: Optional[str] = Field(None, description="ID compte optionnel pour enrichissement MR2 SQLite")
 
     @field_validator("tx_type")
@@ -692,7 +707,7 @@ def simulate_transaction(payload: SimulateRequest):
     )
 
     bundle = _get_ml_bundle()
-    threshold = float(bundle["meta"].get("default_threshold", 0.50))
+    threshold = _resolve_threshold(bundle["meta"], "random_forest")
     score_ml: Optional[float] = None
 
     if payload.mode in ("hybrid", "ml") and bundle["model"] is not None and bundle["engineer_features"] is not None:
@@ -891,7 +906,11 @@ def get_model_info():
             "random_forest": bundle.get("rf_model") is not None,
             "logistic_regression": bundle.get("lr_model") is not None,
         },
-        "default_threshold": float(meta.get("default_threshold", 0.50)),
+        "default_threshold": _resolve_threshold(meta, "random_forest"),
+        "optimal_thresholds": {
+            "random_forest": _resolve_threshold(meta, "random_forest"),
+            "logistic_regression": _resolve_threshold(meta, "logistic_regression"),
+        },
         "feature_count": len(bundle.get("feature_cols") or []),
         "feature_cols": bundle.get("feature_cols") or [],
         "forbidden_cols_excluded": meta.get("forbidden_cols_verified_absent", [
@@ -923,11 +942,9 @@ def predict_fraud(payload: PredictRequest):
             detail="Modèles ML introuvables dans ml/models/. Lancez d'abord ml/train.py."
         )
 
-    threshold = (
-        float(payload.threshold)
-        if payload.threshold is not None
-        else float(bundle["meta"].get("default_threshold", 0.50))
-    )
+    rf_threshold = _resolve_threshold(bundle["meta"], "random_forest", payload.threshold)
+    lr_threshold = _resolve_threshold(bundle["meta"], "logistic_regression", payload.threshold)
+    threshold = rf_threshold
 
     # Historique MR2 fourni ou enrichi depuis SQLite si account_id présent
     count_past = float(payload.count_past)
@@ -985,14 +1002,14 @@ def predict_fraud(payload: PredictRequest):
     rf_alert = False
     if bundle.get("rf_model") is not None:
         rf_prob = round(float(bundle["rf_model"].predict_proba(feat_df)[:, 1][0]), 4)
-        rf_alert = rf_prob >= threshold
+        rf_alert = rf_prob >= rf_threshold
 
     # 2. Régression Logistique
     lr_prob: Optional[float] = None
     lr_alert = False
     if bundle.get("lr_model") is not None:
         lr_prob = round(float(bundle["lr_model"].predict_proba(feat_df)[:, 1][0]), 4)
-        lr_alert = lr_prob >= threshold
+        lr_alert = lr_prob >= lr_threshold
 
     # 3. Règle Heuristique officielle du rapport (amount > 200 000 sur TRANSFER / CASH_OUT) + R1-R4
     official_heuristic_alert = (

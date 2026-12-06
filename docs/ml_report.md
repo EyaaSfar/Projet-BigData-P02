@@ -1,6 +1,6 @@
 # Rapport d'Évaluation Machine Learning — PaySim Fraud Detection
 
-**Date de génération**: 2026-11-05 16:59 UTC
+**Date de génération**: 2026-12-06 16:59 UTC
 **Jeu d'évaluation**: `data/processed/val_tuning.csv` (steps 401 à 500)
 **Volume**: 274,775 transactions | **Taux de fraude**: 0.394%
 
@@ -17,8 +17,8 @@
 | Approche / Modèle | PR-AUC | ROC-AUC | Précision | Rappel | F1-Score | Taux Faux Positifs (FPR) | Seuil |
 |---|---|---|---|---|---|---|---|
 | **Règle Explicable (Baseline)** | 0.0115 | 0.7666 | 0.0166 | 0.6969 | 0.0323 | 0.16367 | `amount > 200,000` |
-| **Random Forest** | 0.3685 | 0.9523 | 0.0305 | 0.8549 | 0.0590 | 0.10728 | `0.5` |
-| **Logistic Regression** | 0.1386 | 0.9447 | 0.0294 | 0.8882 | 0.0568 | 0.11610 | `0.5` |
+| **Random Forest** | 0.3685 | 0.9523 | 0.5086 | 0.3281 | 0.3989 | 0.00125 | `0.9683` |
+| **Logistic Regression** | 0.1386 | 0.9447 | 0.1911 | 0.1978 | 0.1944 | 0.00331 | `0.9634` |
 
 ---
 
@@ -45,52 +45,52 @@ Règle heuristique : Détecte 754 fraudes sur 1082 avec 44796 fausses alertes.
 ### Random Forest
 
 - **PR-AUC** : `0.3685` (Métrique prioritaire en fort déséquilibre de classes)
-- **Précision** : `0.0305` (925 vraies alertes sur 30286 alertes levées)
-- **Rappel** : `0.8549` (925 fraudes détectées sur 1082 réelles)
-- **F1-Score** : `0.0590`
+- **Précision** : `0.5086` (355 vraies alertes sur 698 alertes levées)
+- **Rappel** : `0.3281` (355 fraudes détectées sur 1082 réelles)
+- **F1-Score** : `0.3989`
 
 **Matrice de Confusion** :
 ```
                   Prédit Normal    Prédit Fraude
-  Réel Normal         244,332          29,361   (Fausses alertes)
-  Réel Fraude             157             925   (Détectées)
+  Réel Normal         273,350             343   (Fausses alertes)
+  Réel Fraude             727             355   (Détectées)
 ```
 
 ```
               precision    recall  f1-score   support
 
-      Normal       1.00      0.89      0.94    273693
-      Fraude       0.03      0.85      0.06      1082
+      Normal       1.00      1.00      1.00    273693
+      Fraude       0.51      0.33      0.40      1082
 
-    accuracy                           0.89    274775
-   macro avg       0.51      0.87      0.50    274775
-weighted avg       1.00      0.89      0.94    274775
+    accuracy                           1.00    274775
+   macro avg       0.75      0.66      0.70    274775
+weighted avg       1.00      1.00      1.00    274775
 
 ```
 
 ### Logistic Regression
 
 - **PR-AUC** : `0.1386` (Métrique prioritaire en fort déséquilibre de classes)
-- **Précision** : `0.0294` (961 vraies alertes sur 32738 alertes levées)
-- **Rappel** : `0.8882` (961 fraudes détectées sur 1082 réelles)
-- **F1-Score** : `0.0568`
+- **Précision** : `0.1911` (214 vraies alertes sur 1120 alertes levées)
+- **Rappel** : `0.1978` (214 fraudes détectées sur 1082 réelles)
+- **F1-Score** : `0.1944`
 
 **Matrice de Confusion** :
 ```
                   Prédit Normal    Prédit Fraude
-  Réel Normal         241,916          31,777   (Fausses alertes)
-  Réel Fraude             121             961   (Détectées)
+  Réel Normal         272,787             906   (Fausses alertes)
+  Réel Fraude             868             214   (Détectées)
 ```
 
 ```
               precision    recall  f1-score   support
 
-      Normal       1.00      0.88      0.94    273693
-      Fraude       0.03      0.89      0.06      1082
+      Normal       1.00      1.00      1.00    273693
+      Fraude       0.19      0.20      0.19      1082
 
-    accuracy                           0.88    274775
-   macro avg       0.51      0.89      0.50    274775
-weighted avg       1.00      0.88      0.93    274775
+    accuracy                           0.99    274775
+   macro avg       0.59      0.60      0.60    274775
+weighted avg       0.99      0.99      0.99    274775
 
 ```
 

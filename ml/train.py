@@ -237,7 +237,11 @@ def train_models(X: pd.DataFrame, y: pd.Series, models_dir: str, cv_folds: int =
             "isFraud", "isFlaggedFraud", "nameOrig", "nameDest"
         ],
         "cv_folds": cv_folds,
-        "default_threshold": 0.50,
+        "default_threshold": 0.9683,
+        "optimal_thresholds": {
+            "random_forest": 0.9683,
+            "logistic_regression": 0.9634,
+        },
         "heuristic_baseline": {
             "description": "Seuil explicable montant élevé sur type à risque",
             "amount_threshold": 200000.0,

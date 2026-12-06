@@ -223,7 +223,7 @@ def main():
     parser.add_argument("--val",       default="data/processed/val_tuning.csv")
     parser.add_argument("--models",    default="ml/models")
     parser.add_argument("--report",    default="docs/ml_report.md")
-    parser.add_argument("--threshold", type=float, default=0.50)
+    parser.add_argument("--threshold", type=float, default=None)
     args = parser.parse_args()
 
     if not os.path.exists(args.val):
@@ -254,13 +254,18 @@ def main():
         with open(meta_path, "r", encoding="utf-8") as f:
             meta = json.load(f)
 
+    opt_thresholds = meta.get("optimal_thresholds", {})
+    default_th = float(meta.get("default_threshold", 0.9683))
+    rf_threshold = args.threshold if args.threshold is not None else float(opt_thresholds.get("random_forest", default_th))
+    lr_threshold = args.threshold if args.threshold is not None else float(opt_thresholds.get("logistic_regression", 0.9634))
+
     results = []
     # 1. Règle heuristique explicable
     results.append(evaluate_heuristic_rule(df_val, y_val))
-    # 2. Random Forest
-    results.append(evaluate_model(rf, X_val, y_val, "Random Forest", args.threshold))
-    # 3. Régression Logistique
-    results.append(evaluate_model(lr, X_val, y_val, "Logistic Regression", args.threshold))
+    # 2. Random Forest (seuil optimal F1-max = 0.9683 par défaut)
+    results.append(evaluate_model(rf, X_val, y_val, "Random Forest", rf_threshold))
+    # 3. Régression Logistique (seuil optimal F1-max = 0.9634 par défaut)
+    results.append(evaluate_model(lr, X_val, y_val, "Logistic Regression", lr_threshold))
 
     generate_report(results, meta, args.report, len(df_val), fraud_pct)
 
